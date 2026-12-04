@@ -20,7 +20,7 @@ def parse(html):
   rows.append([name,*m.groups()])
  date=re.search(r'Tarih\s*:?\s*(\d{2}\.\d{2}\.\d{4})',s); clock=re.search(r'Saat\s*:?\s*(\d{2}:\d{2}:\d{2})',s)
  ons=re.search(r'\bONS\s*:?\s*([\d.,]+)\s*(?:\$|USD)?',s,re.I)
-  mkoa=re.search(r'\bMKO\s*[-–]\s*[A-ZÇĞİÖŞÜ]+\s*:?\s*([0-9][\d.,]*)',s,re.I)
+   mkoa=re.search(r'''<span\b[^>]*\bid=["']has-value["'][^>]*>\s*([\d.,]+)\s*</span>''',html,re.I)
  return dict(ons=ons.group(1) if ons else None,mkoa=mkoa.group(1) if mkoa else None,rows=rows,sourceDate=date.group(1) if date else '',sourceTime=clock.group(1) if clock else '')
 class Handler(SimpleHTTPRequestHandler):
  def do_GET(self):
