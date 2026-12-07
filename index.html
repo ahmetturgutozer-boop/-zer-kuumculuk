@@ -61,3 +61,27 @@ const names=['Paketli Cumhuriyet 2.5','Paketli Ata Lira','Paketli Liralık','Pak
     document.getElementById('mkoa').previousElementSibling.textContent = 'MKO';
   })();
 </script></body></html>
+<style>
+  tbody td:nth-child(2) {
+    --koyu: #741522;
+    --acik: #a52b3c;
+    --isik: #ff6678;
+  }
+
+  tbody td:nth-child(3) {
+    --koyu: #064632;
+    --acik: #11694b;
+    --isik: #45e9a2;
+  }
+
+  tbody td:nth-child(2),
+  tbody td:nth-child(3) {
+    color: #fff;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--acik), var(--koyu));
+    outline: 2px solid var(--isik);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 14px -3px var(--isik);
+    text-shadow: 0 1px 2px #0008;
+  }
+</style>
