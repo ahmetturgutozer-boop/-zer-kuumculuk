@@ -85,3 +85,65 @@ const names=['Paketli Cumhuriyet 2.5','Paketli Ata Lira','Paketli Liralık','Pak
     text-shadow: 0 1px 2px #0008;
   }
 </style>
+<script>
+(() => {
+  const tablo = document.getElementById('rows').closest('table');
+  const doviz = tablo.createTBody();
+  doviz.setAttribute('aria-label', 'Çarşı Döviz kurları');
+
+  const kurlar = [
+    ['Dolar (USD)', 'dolaralis', 'dolarsatis'],
+    ['Euro (EUR)', 'euroalis', 'eurosatis']
+  ];
+
+  const satirlar = kurlar.map(([ad]) => {
+    const satir = doviz.insertRow();
+    satir.insertCell().textContent = ad;
+    satir.insertCell().textContent = '—';
+    satir.insertCell().textContent = '—';
+    return satir;
+  });
+
+  const bilgi = document.createElement('small');
+  tablo.after(bilgi);
+  bilgi.textContent = 'Çarşı Döviz kurları alınıyor…';
+
+  const fiyat = new Intl.NumberFormat('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  });
+  const tarih = new Intl.DateTimeFormat('tr-TR', {
+    dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Istanbul'
+  });
+
+  async function yenile() {
+    try {
+      const adres = 'https://newapi.carsidoviz.com/Resources/doviz.json?v=' + Date.now();
+      const yanit = await fetch(adres, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!yanit.ok) throw Error();
+      const veri = await yanit.json();
+      const zaman = tarih.format(new Date(veri.tarih));
+      const degerler = kurlar.map(([, alis, satis]) => [veri[alis], veri[satis]]);
+      if (!degerler.flat().every(n => Number.isFinite(n) && n > 0)) throw Error();
+
+      degerler.forEach(([alis, satis], i) => {
+        satirlar[i].cells[1].textContent = fiyat.format(alis);
+        satirlar[i].cells[2].textContent = fiyat.format(satis);
+      });
+      bilgi.textContent = 'Çarşı Döviz · Son güncelleme ' + zaman;
+    } catch {
+      for (const satir of satirlar) {
+        satir.cells[1].textContent = '—';
+        satir.cells[2].textContent = '—';
+      }
+      bilgi.textContent = 'Çarşı Döviz kurları şu anda alınamıyor.';
+    }
+  }
+
+  yenile();
+  setInterval(yenile, 30000);
+})();
+</script>
